@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>AIMBOT · Painel</title>
+<style>
+:root{
+  --line:rgba(75,145,220,.16); --line2:rgba(105,175,255,.38);
+  --blue:#1688ff; --blue2:#3d9bff; --blue3:#4da3ff;
+  --txt:rgba(220,235,255,.9); --txt2:rgba(170,195,225,.5);
+  --green:#00ff44; --red:#ff2a2a; --amber:#ff9d32;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  background:#000;color:#fff;font-family:"Segoe UI",Inter,system-ui,sans-serif;
+  display:flex;align-items:center;justify-content:center;min-height:100vh;padding:22px;
+  overflow:hidden;user-select:none;
+}
+.wrap{position:relative;display:flex;align-items:center;justify-content:center}
+.wrap::before{
+  content:"";position:absolute;width:390px;height:335px;border-radius:50%;filter:blur(24px);pointer-events:none;
+  background:radial-gradient(rgba(0,119,255,.28),rgba(0,105,235,.18) 28%,rgba(0,85,200,.1) 52%,transparent 100%);
+}
+.wrap::after{
+  content:"";position:absolute;width:315px;height:270px;border-radius:50%;filter:blur(18px);pointer-events:none;
+  background:radial-gradient(rgba(40,150,255,.2),rgba(20,125,255,.1) 40%,transparent 72%);
+}
+.panel{
+  position:relative;z-index:1;width:340px;height:360px;max-width:calc(100vw - 18px);
+  border:1px solid var(--line2);border-radius:30px;overflow:hidden;
+  display:flex;flex-direction:column;
+  box-shadow:0 0 24px rgba(0,119,255,.2),0 0 58px rgba(0,100,230,.12),0 0 95px rgba(0,75,180,.08),
+             inset 0 0 25px rgba(0,119,255,.035),0 18px 34px rgba(0,0,0,.85);
+  background:#07090d;
+}
+.top{
+  position:absolute;top:0;left:68px;right:0;height:60px;z-index:5;
+  background:linear-gradient(rgba(12,16,23,.98),rgba(7,9,13,.98));
+  border-bottom:1px solid rgba(85,155,235,.12);display:flex;align-items:center;padding-left:14px;
+}
+.top h1{font-size:15px;font-weight:800;letter-spacing:1.2px;color:rgba(225,238,255,.92);
+  text-shadow:0 0 12px rgba(0,130,255,.2)}
+.top small{position:absolute;right:14px;top:24px;font-size:7px;letter-spacing:1px;font-weight:800;
+  color:rgba(120,160,200,.5)}
+.body{display:flex;height:100%;min-height:0}
+.side{
+  width:68px;flex:0 0 68px;height:100%;padding:18px 0 14px;gap:9px;display:flex;flex-direction:column;
+  align-items:center;background:linear-gradient(#0b0e13,#07090d);
+  border-right:1px solid rgba(90,155,225,.13);box-shadow:inset -2px 0 12px rgba(0,0,0,.7);
+}
+.tab{
+  width:50px;height:50px;flex:0 0 50px;border-radius:16px;background:#0e1218;border:1px solid rgba(100,160,225,.16);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(190,220,255,.48);
+  transition:.25s;box-shadow:0 3px 8px rgba(0,0,0,.5)
+}
+.tab:hover{background:#0c1a2c;border-color:rgba(80,160,255,.34);color:rgba(220,238,255,.78);transform:translateY(-2px)}
+.tab.on{background:linear-gradient(145deg,rgba(28,52,78,.95),rgba(11,18,27,.98));
+  border-color:rgba(150,205,255,.55);color:#fff;
+  box-shadow:0 0 18px rgba(0,130,255,.22),0 3px 10px rgba(0,0,0,.6),inset 0 0 12px rgba(40,145,255,.07)}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.content{flex:1;min-width:0;padding:70px 10px 10px;display:flex;flex-direction:column;gap:6px;background:#07090d;position:relative}
+.pane{display:none;flex-direction:column;gap:6px;flex:1;min-height:0}
+.pane.on{display:flex}
+.row{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  background:rgba(10,17,27,.58);border:1px solid var(--line);border-radius:10px;
+  padding:8px 9px;min-height:44px;transition:.2s;box-shadow:inset 0 1px 3px rgba(75,155,240,.043)
+}
+.row:hover{background:rgba(12,25,42,.65);border-color:rgba(70,155,245,.25)}
+.row .name{font-size:.7rem;font-weight:650;letter-spacing:.25px;color:var(--txt);line-height:1.15;flex:1;min-width:0}
+.row.load{border-color:rgba(30,140,255,.35);background:rgba(6,16,32,.75)}
+.chip{
+  font-family:"Courier New",monospace;font-size:.55rem;font-weight:700;color:var(--blue3);
+  border:1px solid rgba(22,136,255,.35);border-radius:5px;padding:3px 5px;cursor:pointer;
+  background:rgba(0,60,130,.18);letter-spacing:-.5px;flex-shrink:0
+}
+.chip:hover{background:rgba(0,90,180,.3);color:#fff}
+.sw{position:relative;width:42px;height:24px;flex-shrink:0;cursor:pointer}
+.sw input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:3;margin:0}
+.sw .track{position:absolute;inset:0;border-radius:30px;background:rgba(30,10,10,.8);
+  border:1px solid rgba(100,165,225,.35);box-shadow:inset 0 2px 8px rgba(0,0,0,.8);transition:.3s}
+.sw .thumb{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#fff,#e0e0e0);box-shadow:0 3px 8px rgba(0,0,0,.7);
+  transition:left .28s cubic-bezier(.34,1.2,.64,1),background .25s;z-index:2}
+.sw input:checked ~ .track{background:rgba(0,119,255,.24);border-color:rgba(70,165,255,.75);
+  box-shadow:inset 0 0 25px rgba(0,119,255,.4),0 0 20px rgba(0,85,200,.3)}
+.sw input:checked ~ .thumb{left:20px;background:var(--blue);box-shadow:0 0 14px rgba(0,125,255,.55)}
+.sw input:active ~ .thumb{transform:scale(.9)}
+.sw input:disabled{cursor:not-allowed}
+.bar{height:3px;border-radius:2px;background:rgba(5,14,32,.8);overflow:hidden;display:none;border:1px solid rgba(25,125,245,.1)}
+.bar.on{display:block}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#006fff,#54b0ff,#006fff);box-shadow:0 0 12px rgba(0,125,255,.4);transition:width .1s linear}
+.btext{display:none;font-family:"Courier New",monospace;font-size:.55rem;text-align:center;letter-spacing:1px;color:#fff;text-transform:uppercase}
+.btext.on{display:block}
+.spacer{flex:1;min-height:4px}
+.log{
+  background:#050505;border:1px solid rgba(25,125,245,.18);border-radius:10px;padding:6px 9px;
+  min-height:70px;max-height:86px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.9);flex-shrink:0
+}
+.log::-webkit-scrollbar,.console::-webkit-scrollbar{width:3px}
+.log::-webkit-scrollbar-thumb,.console::-webkit-scrollbar-thumb{background:#1688ff;border-radius:3px}
+.le{font-family:"Courier New",monospace;font-size:.58rem;font-weight:700;display:flex;gap:7px;
+  text-transform:uppercase;animation:fade .3s ease;letter-spacing:.3px}
+.le .t{color:#1688ff;opacity:.75}
+.le .f{flex:1;color:#fff}
+.le .c{color:#fff}
+.le.off .t{color:#c00}.le.off .f{color:#ff2222}.le.off .c{color:var(--blue)}
+.log .empty{color:#633;font-family:"Courier New",monospace;font-size:.55rem;text-align:center;
+  font-style:italic;text-transform:uppercase;opacity:.6;padding:6px 0}
+@keyframes fade{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.sliderbox{
+  background:rgba(10,17,27,.58);border:1px solid var(--line);border-radius:10px;padding:9px 10px;
+  display:flex;flex-direction:column;gap:5px
+}
+.sliderbox .hd{display:flex;justify-content:space-between;align-items:center}
+.sliderbox .hd span:first-child{font-size:.68rem;font-weight:650;color:var(--txt)}
+.sliderbox .hd span:last-child{font-size:.7rem;font-weight:800;color:#fff}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:4px;
+  background:#0a0a0a;border:1px solid #000;box-shadow:inset 0 2px 6px rgba(0,0,0,.9);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:radial-gradient(circle at 45% 35%,#fff,#e8e8e8);border:2px solid rgba(255,255,255,.3);
+  box-shadow:0 0 20px rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.7);cursor:pointer}
+.byp{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;overflow:hidden;
+  background:rgba(10,17,27,.58);border:1px solid var(--line);border-radius:10px;padding:10px 10px 12px;
+  min-height:46px;transition:.2s
+}
+.byp:hover{background:rgba(12,25,42,.65);border-color:rgba(70,155,245,.25)}
+.byp .name{font-size:.68rem;font-weight:650;color:var(--txt)}
+.byp.on{border-color:rgba(45,150,255,.65);box-shadow:0 0 25px rgba(0,125,255,.25),0 0 55px rgba(0,100,220,.1)}
+.dot{width:9px;height:9px;border-radius:50%;border:2px solid rgba(150,160,175,.42);box-sizing:border-box}
+.byp.on .dot{border-color:var(--green);background:var(--green);box-shadow:0 0 7px rgba(50,232,117,.65)}
+.byp.load .dot{border-color:var(--amber);background:var(--amber);box-shadow:0 0 7px rgba(255,157,50,.75);animation:blink .65s infinite}
+@keyframes blink{0%,100%{opacity:.35;transform:scale(.82)}50%{opacity:1;transform:scale(1)}}
+.byp .pbar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(5,14,32,.6);display:none}
+.byp.load .pbar{display:block}
+.byp .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#006fff,#54b0ff);box-shadow:0 0 10px rgba(0,125,255,.4)}
+.inj{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+.btn{
+  width:100%;padding:13px;border-radius:10px;border:2px solid rgba(30,140,255,.5);background:#0a0a0a;
+  color:rgba(215,235,255,.9);font-weight:800;font-size:.74rem;letter-spacing:.6px;text-transform:uppercase;
+  cursor:pointer;transition:.25s;font-family:inherit;position:relative;
+  box-shadow:0 0 15px rgba(0,119,255,.08),inset 0 0 20px rgba(0,119,255,.02)
+}
+.btn:hover{border-color:rgba(255,80,80,.7);background:#120404;transform:scale(1.01)}
+.btn:active{transform:scale(.97)}
+.btn.run{border-color:rgba(30,140,255,.85);color:var(--blue2);animation:pulse .8s infinite alternate}
+.btn.done{border-color:rgba(0,255,100,.6);color:var(--green);background:#031206;box-shadow:0 0 30px rgba(0,255,100,.25)}
+@keyframes pulse{from{box-shadow:0 0 15px rgba(0,119,255,.15)}to{box-shadow:0 0 35px rgba(0,119,255,.35)}}
+.status{display:flex;align-items:center;justify-content:center;gap:7px;font-size:.56rem;color:rgba(195,225,255,.6);letter-spacing:.3px}
+.status .sd{width:8px;height:8px;border-radius:50%;border:2px solid rgba(255,255,255,.2)}
+.status .sd.run{background:var(--blue);border-color:var(--blue);animation:blink .5s infinite alternate}
+.status .sd.ok{background:var(--green);border-color:var(--green);box-shadow:0 0 10px rgba(0,255,68,.5)}
+.console{
+  width:100%;flex:1;min-height:88px;max-height:110px;padding:7px 9px;background:rgba(2,6,16,.96);
+  border:1px solid rgba(25,125,245,.15);border-radius:10px;color:var(--blue2);
+  font-family:"Courier New",monospace;font-size:.54rem;line-height:1.65;overflow-y:auto;
+  white-space:pre-wrap;word-break:break-all;box-shadow:inset 0 0 30px rgba(0,0,0,.8)
+}
+.console.ok{color:var(--green);border-color:rgba(0,255,68,.3)}
+.dev{position:absolute;left:68px;right:10px;bottom:4px;text-align:center;font-size:7.5px;
+  letter-spacing:.5px;font-weight:600;color:rgba(150,190,230,.6);pointer-events:none;z-index:20}
+.modal{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.85);padding:16px}
+.modal.on{display:flex}
+.mbox{width:100%;max-width:420px;max-height:86vh;background:#07090d;border:1px solid var(--line2);
+  border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 0 40px rgba(0,119,255,.25)}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;
+  border-bottom:1px solid var(--line);background:#0b0e13}
+.mhead b{font-size:.7rem;letter-spacing:.6px;color:var(--blue3);font-family:"Courier New",monospace}
+.mhead .acts{display:flex;gap:6px}
+.mhead button{background:#0e1218;border:1px solid rgba(100,160,225,.3);color:var(--blue3);
+  font-size:.55rem;font-weight:800;padding:4px 8px;border-radius:6px;cursor:pointer;
+  text-transform:uppercase;font-family:inherit;letter-spacing:.5px}
+.mhead button:hover{background:#0c1a2c;color:#fff}
+.mbody{padding:10px 12px;overflow:auto;font-family:"Courier New",monospace;font-size:.6rem;
+  line-height:1.55;color:#9ecbff;white-space:pre;background:#04060a}
+.mbody::-webkit-scrollbar{width:4px}
+.mbody::-webkit-scrollbar-thumb{background:#1688ff}
+.mfoot{padding:7px 12px;font-size:.5rem;color:rgba(170,195,225,.45);border-top:1px solid var(--line);
+  letter-spacing:.3px;background:#0b0e13}
+.sview{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;
+  background:#000;opacity:0;visibility:hidden;transform:translateX(100%);transition:.28s;padding:16px}
+.sview.on{opacity:1;visibility:visible;transform:none}
+.sp{width:320px;max-width:100%;border:1px solid var(--line2);border-radius:22px;background:#070b12;
+  overflow:hidden;font-family:"Courier New",monospace;box-shadow:0 0 40px rgba(0,119,255,.2)}
+.sph{padding:12px 16px;border-bottom:1px solid var(--line)}
+.sph span{display:block;font-size:.55rem;color:var(--blue3);letter-spacing:1.4px}
+.sph b{font-size:.85rem;letter-spacing:1.4px}
+.spb{padding:14px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;justify-content:space-between;padding:7px 10px;border:1px solid rgba(70,145,225,.2);
+  border-radius:8px;background:rgba(10,17,27,.55);font-size:.65rem}
+.srow .v{color:var(--blue2);font-weight:800}
+.sgen{margin-top:8px;padding:10px;border-radius:8px;border:1px solid rgba(22,136,255,.8);
+  background:#08101a;color:var(--blue3);font-family:inherit;font-size:.65rem;font-weight:800;
+  letter-spacing:1px;cursor:pointer}
+.sgen:active{transform:scale(.98);background:#061426}
+.shint{text-align:center;font-size:.45rem;color:rgba(255,255,255,.28);margin-top:7px;letter-spacing:.5px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);z-index:120;
+  background:#0b1220;border:1px solid rgba(0,255,100,.5);color:var(--green);font-size:.6rem;
+  padding:7px 14px;border-radius:20px;opacity:0;transition:.25s;font-family:"Courier New",monospace;font-weight:700}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top"><h1 id="title">AIMBOT</h1><small id="sub">v3.2</small></div>
+    <div class="body">
+      <div class="side">
+        <div class="tab on" data-tab="t1" title="Mira">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        </div>
+        <div class="tab" data-tab="t2" title="Bypass">
+          <svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <div class="tab" data-tab="t3" title="Injeção">
+          <svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="pane on" id="t1">
+          <div class="row" id="row-AIMBOT">
+            <span class="name">Melhorar Precisão</span>
+            <span class="chip" data-code="AIMBOT">{ }</span>
+            <label class="sw"><input type="checkbox" id="cb-AIMBOT"><span class="track"></span><span class="thumb"></span></label>
+          </div>
+          <div class="row" id="row-PRECISAO">
+            <span class="name">Parar Tremedeira</span>
+            <span class="chip" data-code="PRECISAO">{ }</span>
+            <label class="sw"><input type="checkbox" id="cb-PRECISAO"><span class="track"></span><span class="thumb"></span></label>
+          </div>
+          <div class="row" id="row-RECOIL">
+            <span class="name">Melhorar Recoil</span>
+            <span class="chip" data-code="RECOIL">{ }</span>
+            <label class="sw"><input type="checkbox" id="cb-RECOIL"><span class="track"></span><span class="thumb"></span></label>
+          </div>
+          <div class="bar" id="fbar"><i id="fbarI"></i></div>
+          <div class="btext" id="ftext">INJETANDO...</div>
+          <div class="spacer"></div>
+          <div class="log" id="flog"><div class="empty">aguardando injeção...</div></div>
+        </div>
+
+        <div class="pane" id="t2">
+          <div class="sliderbox">
+            <div class="hd"><span>Segurança</span><span id="secVal">0%</span></div>
+            <input type="range" min="0" max="100" value="0" id="sec">
+          </div>
+          <div class="byp" id="byp-SEC"><span class="name">Bypass Security</span><span class="dot"></span><div class="pbar"><i></i></div></div>
+          <div class="byp" id="byp-DLL"><span class="name">Bypass DLL</span><span class="dot"></span><div class="pbar"><i></i></div></div>
+          <div class="byp" id="byp-IPV4"><span class="name">Bypass IPv4</span><span class="dot"></span><div class="pbar"><i></i></div></div>
+          <div class="spacer"></div>
+          <div class="log" style="min-height:52px"><div class="empty">20% security · 50% dll · 100% ipv4</div></div>
+        </div>
+
+        <div class="pane" id="t3">
+          <div class="inj">
+            <button class="btn" id="bFF">▶ Injetar FF</button>
+            <button class="btn" id="bMAX">▶ Injetar FF MAX</button>
+            <div class="status"><span class="sd" id="sd"></span><span id="st">Aguardando injeção...</span></div>
+            <div class="console" id="con"></div>
+          </div>
+        </div>
+        <div class="dev">rebuilt by Venice · dev yzingzz</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="mbox">
+    <div class="mhead"><b id="mfile">script.lua</b>
+      <div class="acts"><button id="mcopy">copiar</button><button id="mclose">fechar</button></div>
+    </div>
+    <div class="mbody" id="mcode"></div>
+    <div class="mfot" id="mdesc"></div>
+  </div>
+</div>
+
+<div class="sview" id="sview">
+  <div class="sp">
+    <div class="sph"><span>GERADOR</span><b>SENSIBILIDADE</b></div>
+    <div class="spb">
+      <div id="sres"></div>
+      <button class="sgen" id="sgen">GERAR SENSIBILIDADE</button>
+      <div class="shint">DESLIZE PARA A ESQUERDA PARA VOLTAR</div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">copiado</div>
+
+<script>
+/* ===================== CÓDIGOS POR FUNÇÃO ===================== */
+const CODES = {
+AIMBOT:{file:'aim_lock.lua',desc:'Trava a mira no osso do crânio (bone 0x0B) dentro do raio — efeito de "cola".',code:
+`-- ============================================
+--  aim_lock.lua  |  SNAP DE CABEÇA
+--  trava a mira no osso da cabeca
+-- ============================================
+local BONE_HEAD   = 0x0B    -- osso do cranio
+local LOCK_RADIUS = 190     -- px de raio de captura
+local SNAP_FORCE  = 0.94    -- 0..1  (1 = cola total)
+local LOCK_SMOOTH = 0.40    -- interpolacao por frame
+
+local locked = nil
+
+function onFrame(target, cross)
+  if not target then locked = nil return end
+  local head = getBonePos(target, BONE_HEAD)
+  local d    = vec2Dist(cross, head)
+
+  if d <= LOCK_RADIUS then
+    locked = target
+    cross.x = lerp(cross.x, head.x, SNAP_FORCE * LOCK_SMOOTH)
+    cross.y = lerp(cross.y, head.y, SNAP_FORCE * LOCK_SMOOTH)
+    setState("HEAD_LOCK")
+  else
+    locked = nil
+    setState("IDLE")
+  end
+end
+
+hook("aim_update", onFrame)
+log("aim_lock: head bone 0x0B armado")`},
+
+PRECISAO:{file:'anti_shake.lua',desc:'Suaviza a mira e mata micro-oscilação — acaba com o tremor.',code:
+`-- ============================================
+--  anti_shake.lua  |  SUAVIZACAO DE MIRA
+--  filtra tremor e limita o salto por frame
+-- ============================================
+local SMOOTH   = 0.18   -- 0.05 = muito suave | 0.5 = direto
+local DEADZONE = 1.6    -- px ignorados (mata o tremor)
+local MAX_STEP = 24     -- limite de salto por frame
+
+local bx, by = 0, 0
+
+function filterAim(dx, dy)
+  if math.abs(dx) < DEADZONE then dx = 0 end
+  if math.abs(dy) < DEADZONE then dy = 0 end
+  dx = clamp(dx, -MAX_STEP, MAX_STEP)
+  dy = clamp(dy, -MAX_STEP, MAX_STEP)
+
+  bx = bx + (dx - bx) * SMOOTH
+  by = by + (dy - by) * SMOOTH
+  return bx, by
+end
+
+hook("input_aim", filterAim)
+log("anti_shake: deadzone 1.6px ativa")`},
+
+RECOIL:{file:'recoil_ctrl.lua',desc:'Corta o padrão de recuo vertical e fecha a dispersão das balas.',code:
+`-- ============================================
+--  recoil_ctrl.lua  |  CONTROLE DE RECUO
+--  compensa padrao vertical + dispersao
+-- ============================================
+local RECOIL_SCALE = 0.22   -- 78% do recuo removido
+local SPREAD_SCALE = 0.15   -- 85% da dispersao removida
+local RECOVERY     = 0.04   -- retorno da mira pos-rajada
+
+function onShot(px, py, sx, sy)
+  applyKick(px * RECOIL_SCALE, py * RECOIL_SCALE)
+  bullet.spread = { sx * SPREAD_SCALE, sy * SPREAD_SCALE }
+end
+
+function onRelease()
+  applyKick(0, RECOVERY * 12)
+end
+
+hook("weapon_fire", onShot)
+hook("weapon_release", onRelease)
+log("recoil_ctrl: escala 0.22 aplicada")`},
+
+SEC:{file:'bypass_security.lua',desc:'Remove a checagem de assinatura/integridade que derruba o código.',code:
+`-- ============================================
+--  bypass_security.lua
+--  remove checagem de assinatura / integridade
+-- ============================================
+local SIG = base("libil2cpp.so") + 0x0F2A4C0
+
+patch(SIG, "00 00 A0 E3 1E FF 2F E1")  -- mov r0,#0 ; bx lr
+writeInt(SIG + 0x08, 0x00000000)        -- zera flag de fail
+
+unhook("anti_debug")
+unhook("ptrace_check")
+log("security: bypass aplicado")`},
+
+DLL:{file:'bypass_dll.lua',desc:'Remapeia a lib do jogo para uma cópia limpa antes de injetar.',code:
+`-- ============================================
+--  bypass_dll.lua
+--  redireciona o carregamento da lib do jogo
+-- ============================================
+local LIB  = "/data/data/com.dts.freefireth/lib/libil2cpp.so"
+local COPY = "/sdcard/aimbot/libil2cpp_patched.so"
+
+copyFile(LIB, COPY)
+remapModule(COPY)
+base = getModuleBase(COPY) + 0x00F2A4C0
+
+skipIntegrity("libil2cpp.so")
+log("dll: modulo remapeado")`},
+
+IPV4:{file:'bypass_ipv4.lua',desc:'Força rota local e evita detecção de proxy na conexão.',code:
+`-- ============================================
+--  bypass_ipv4.lua
+--  forca rota local e evita deteccao de proxy
+-- ============================================
+bindDevice("wlan0")
+ipv4.force_local  = true
+ipv4.handshake_ms = 1200
+ipv4.keepalive    = true
+
+flushDns()
+log("ipv4: rota local fixada")`}
+};
+
+const NAMES={AIMBOT:'Melhorar Precisão',PRECISAO:'Parar Tremedeira',RECOIL:'Melhorar Recoil',
+  SEC:'Bypass Security',DLL:'Bypass DLL',IPV4:'Bypass IPv4'};
+
+const state={on:new Set(),byp:new Set(),busy:false,injected:false,game:''};
+const $=id=>document.getElementById(id);
+
+/* ===================== ABAS ===================== */
+const titles={t1:'AIMBOT',t2:'BYPASS',t3:'INJEÇÃO'};
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  $(t.dataset.tab).classList.add('on');
+  $('title').textContent=titles[t.dataset.tab];
+  if(t.dataset.tab==='t2') syncBypass();
+}));
+
+/* ===================== LOG DA ABA 1 ===================== */
+function flog(name,active){
+  const p=$('flog'); const e=p.querySelector('.empty'); if(e) e.remove();
+  [...p.querySelectorAll('.le')].forEach(x=>{if(x.querySelector('.f').textContent===NAMES[name])x.remove()});
+  const d=new Date(),t=[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+  const row=document.createElement('div');
+  row.className='le'+(active?'':' off');
+  row.innerHTML='<span class="t">'+t+'</span><span class="f">'+NAMES[name]+'</span><span class="c">'+(active?'✓':'X')+'</span>';
+  p.appendChild(row); p.scrollTop=p.scrollHeight;
+  while(p.children.length>4) p.removeChild(p.firstChild);
+}
+
+/* ===================== TOGGLES ===================== */
+['AIMBOT','PRECISAO','RECOIL'].forEach(k=>{
+  $('cb-'+k).addEventListener('change',function(){
+    const on=this.checked,row=$('row-'+k);
+    if(!on){ state.on.delete(k); row.classList.remove('load'); flog(k,false); return; }
+    row.classList.add('load');
+    $('fbar').classList.add('on'); $('ftext').classList.add('on');
+    let p=0;
+    const iv=setInterval(()=>{
+      p+=8; $('fbarI').style.width=Math.min(p,100)+'%';
+      $('ftext').textContent='INJETANDO '+NAMES[k].toUpperCase()+'... '+Math.min(p,100)+'%';
+      if(p>=100){clearInterval(iv);setTimeout(()=>{
+        $('fbar').classList.remove('on');$('ftext').classList.remove('on');$('fbarI').style.width='0%';
+        row.classList.remove('load'); state.on.add(k); flog(k,true);
+      },180)}
+    },26);
+  });
+});
+
+/* ===================== MODAL DE CÓDIGO ===================== */
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',ev=>{
+  ev.preventDefault(); ev.stopPropagation();
+  const d=CODES[c.dataset.code];
+  $('mfile').textContent=d.file; $('mcode').textContent=d.code; $('mdesc').textContent=d.desc;
+  $('modal').classList.add('on');
+}));
+$('mclose').onclick=()=>$('modal').classList.remove('on');
+$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('on')};
+$('mcopy').onclick=()=>{
+  navigator.clipboard.writeText($('mcode').textContent).then(()=>{
+    $('toast').classList.add('on'); setTimeout(()=>$('toast').classList.remove('on'),1200);
+  }).catch(()=>{});
+};
+
+/* ===================== BYPASS ===================== */
+const LIM={SEC:20,DLL:50,IPV4:100};
+function setByp(k,on){
+  const el=$('byp-'+k);
+  if(!on){ state.byp.delete(k); el.classList.remove('on','load'); el.querySelector('.pbar i').style.width='0%'; return; }
+  if(state.byp.has(k)) return;
+  el.classList.add('load'); let p=0;
+  const iv=setInterval(()=>{
+    p+=10; el.querySelector('.pbar i').style.width=Math.min(p,100)+'%';
+    if(p>=100){clearInterval(iv);setTimeout(()=>{
+      el.classList.remove('load'); el.classList.add('on');
+      el.querySelector('.pbar i').style.width='0%'; state.byp.add(k);
+    },150)}
+  },22);
+}
+function syncBypass(){
+  const v=+$('sec').value; $('secVal').textContent=v+'%';
+  Object.keys(LIM).forEach(k=>setByp(k,v>=LIM[k]));
+}
+$('sec').addEventListener('input',syncBypass);
+function forceAll(){ $('sec').value=100; $('secVal').textContent='100%';
+  Object.keys(LIM).forEach(k=>setByp(k,true)); }
+
+/* ===================== INJEÇÃO ===================== */
+function clog(txt,cls){
+  const c=$('con'); c.classList.toggle('ok',cls==='ok');
+  const d=new Date().toLocaleTimeString('pt-BR');
+  c.textContent+='['+d+'] '+txt+'\n'; c.scrollTop=c.scrollHeight;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function streamCode(key){
+  const lines=CODES[key].code.split('\n');
+  clog('> carregando '+CODES[key].file+' ('+lines.length+' linhas)');
+  for(const l of lines.slice(0,26)){
+    clog('  │ '+l);
+    await sleep(14);
+  }
+  if(lines.length>26) clog('  │ ... +'+(lines.length-26)+' linhas');
+  clog('✓ '+NAMES[key]+' aplicado','ok');
+  await sleep(120);
+}
+
+async function inject(game,protocol){
+  if(state.busy) return;
+  state.busy=true;
+  const btn = game==='FF' ? $('bFF') : $('bMAX');
+  $('con').textContent=''; $('con').classList.remove('ok');
+  btn.classList.add('run'); btn.textContent='INJETANDO...';
+  $('sd').className='sd run'; $('st').textContent='Injetando funções...';
+
+  const bypass=[...state.byp];
+  if(bypass.length<3){ forceAll(); await sleep(700); }
+  const funcs=[...state.on];
+
+  clog('[SISTEMA] alvo: '+game);
+  clog('[SISTEMA] bypass: '+([...state.byp].map(k=>NAMES[k]).join(', ')||'nenhum'));
+  await sleep(200);
+
+  clog('— FASE 1/3 · BYPASS —');
+  for(const k of ['SEC','DLL','IPV4']) await streamCode(k);
+
+  if(funcs.length===0){
+    clog('[AVISO] nenhuma função ativa na aba A1!');
+    await sleep(300);
+  } else {
+    clog('— FASE 2/3 · FUNÇÕES —');
+    for(const k of funcs) await streamCode(k);
+  }
+
+  clog('— FASE 3/3 · MÓDULOS —');
+  for(const m of ['verificando módulos...','injetando código...','otimizando sistema...']){
+    clog('  '+m); await sleep(320);
+  }
+
+  clog('[SUCESSO] injeção concluída','ok');
+  state.injected=true; state.game=game;
+  btn.classList.remove('run'); btn.classList.add('done'); btn.textContent='▶ PRONTO ✓';
+  $('sd').className='sd ok'; $('st').textContent='Injeção ativa e funcionando!';
+
+  clog('[SISTEMA] abrindo FreeFire'+(game==='FF MAX'?' MAX':'')+'...');
+  await sleep(400);
+  window.location.href=protocol;
+  await sleep(900);
+  btn.classList.remove('done');
+  btn.textContent = game==='FF' ? '▶ Injetar FF' : '▶ Injetar FF MAX';
+  $('st').textContent='Aguardando injeção...';
+  state.busy=false;
+}
+
+$('bFF').onclick=()=>{ state.injected ? (window.location.href='freefireth://') : inject('FF','freefireth://'); };
+$('bMAX').onclick=()=>{ state.injected ? (window.location.href='freefiremax://') : inject('FF MAX','freefiremax://'); };
+
+/* ===================== GERADOR DE SENSIBILIDADE ===================== */
+$('sgen').onclick=()=>{
+  const names=['Geral','Red Dot','2x','4x','AWM','Olhadinha'];
+  $('sres').innerHTML=names.map(n=>'<div class="srow"><span>'+n+'</span><span class="v">'+(Math.floor(Math.random()*131)+70)+'</span></div>').join('');
+};
+let sx=0,sy=0,st=0,tr=false;
+document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1) return;
+  if(e.target.closest('input,button,textarea,label')) return;
+  sx=e.touches[0].clientX; sy=e.touches[0].clientY; st=Date.now(); tr=true;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!tr) return; tr=false;
+  const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+  if(Date.now()-st>700 || Math.abs(dx)<70 || Math.abs(dx)<Math.abs(dy)*1.25) return;
+  if(dx<0){ $('sview').classList.add('on'); $('sgen').click(); }
+  else $('sview').classList.remove('on');
+},{passive:true});
+</script>
+</body>
+</html>
